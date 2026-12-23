@@ -258,7 +258,7 @@ def report(stats, since, split):
          lambda s: "%.1f" % (100.0 * s["reasks"] / s["agent_replies"]) if s["agent_replies"] else "-")
 
     head("4. MODE SWITCHES AND CLOCK", "Return report: reply to the typed message ending an idle episode "
-         "that had a non-Noted idle reply; the two "says" lines are phrase counts only.")
+         "that had a non-Noted idle reply; the two 'says' lines are phrase counts only.")
     line("idle episodes", lambda s: s["episodes"])
     line("idle agent replies inside them", lambda s: s["idle_replies_in_gaps"])
     line("episodes due a return report", lambda s: len(s["returns"]))
