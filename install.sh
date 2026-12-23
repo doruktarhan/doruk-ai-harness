@@ -7,11 +7,12 @@
 #   ./install.sh --hooks               Same, then register the orchestration hooks in
 #                                      ~/.claude/settings.json (foreman rules + Fable effort
 #                                      cap on agent spawns, context warnings at 250k / 350k)
-#   ./install.sh --project-hook DIR    Opt one project in: add the main-session rules hook
-#                                      (SessionStart) to DIR/.claude/settings.json.
+#   ./install.sh --project-hook DIR    Opt one project in: add the two main-session hooks
+#                                      (rules at SessionStart, lead clock at
+#                                      UserPromptSubmit) to DIR/.claude/settings.json.
 #                                      Changes nothing else; combine with --hooks if wanted.
 #   ./install.sh --remove-project-hook DIR
-#                                      Take that hook out of DIR/.claude/settings.json
+#                                      Take those hooks out of DIR/.claude/settings.json
 #   ./install.sh --uninstall-hooks     Remove the hooks from ~/.claude/settings.json
 #   ./install.sh --uninstall           Remove the hooks and the harness's skill folders
 #   ./install.sh --dry-run             With any of the above: print what would change
@@ -168,7 +169,8 @@ import json, os, re, shutil, sys, tempfile, time
 
 path, action, prefix = sys.argv[1:4]
 dry = os.environ.get("HARNESS_DRY") == "1"
-OURS = ("foreman-hook.sh", "depth-gauge.sh", "main-hook.sh", "coordinator-hook.sh")
+OURS = ("foreman-hook.sh", "depth-gauge.sh", "main-hook.sh", "lead-clock.sh",
+        "coordinator-hook.sh")
 
 
 def is_ours(hook, scripts):
@@ -258,11 +260,13 @@ if action == "add-user":
         {"matcher": "SendMessage", "hooks": [entry("depth-gauge.sh", " --hook")]}, "SendMessage")
 elif action == "add-project":
     add("SessionStart", "main-hook.sh", {"hooks": [entry("main-hook.sh")]})
+    add("UserPromptSubmit", "lead-clock.sh", {"hooks": [entry("lead-clock.sh")]})
 elif action == "remove-user":
     for event in list(hooks):
         drop(event, OURS)
 elif action == "remove-project":
     drop("SessionStart", ("main-hook.sh",))
+    drop("UserPromptSubmit", ("lead-clock.sh",))
 else:
     sys.exit("error: unknown action %s" % action)
 
@@ -380,7 +384,7 @@ if [ -n "$PROJECT_ADD" ]; then
     echo "error: $DEST_DIR/orchestrate/main-hook.sh is missing. Run ./install.sh --hooks first." >&2
     exit 1
   fi
-  echo "Main-session hook for $PROJECT_ADD"
+  echo "Main-session hooks for $PROJECT_ADD"
   edit_settings "$PROJECT_ADD/.claude/settings.json" add-project
   echo
 fi

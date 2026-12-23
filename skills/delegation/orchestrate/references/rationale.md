@@ -163,3 +163,68 @@ decisions of 11 Nov.
   dropped** for routing by size. The class line was shown 0 times in 10 days and the
   draft-approve flow ran 0 times in 31 builds.
 - **Gates are run by the foreman.** Foremen already ran 36 of 38 Codex reviews.
+
+## Lead writing modes (2026-12-23)
+
+Doruk's complaint, 22 Dec: the main session repeated itself, with the same open decision and
+"these are open" in message after message, and a relay for every agent event. He reads every
+message. Design agreed with him on 23 Dec; the rules are the last block of `roles/main.md`.
+
+- **Say each thing once; ask a decision once.** Before the rule (9–22 Dec, six sessions,
+  `lead-modes-report.py`): 20 of every 100 replies to agent messages asked again for something
+  already asked since his last message, 6.8% of the lines in those replies repeated a line
+  from the previous 30 replies, and under 3% of the replies were "Noted.".
+- **"Noted." is the floor.** The harness bounces an empty reply ("Your previous response had
+  no visible output").
+- **Two modes, 7 agent messages or 15 minutes.** In those two weeks the 15 minutes is what
+  switches: the count line was reached first in 1 gap. The rule puts about half of all
+  replies to agent messages in the short form (1,391 of 2,615 events with idle notices
+  counted, 824 of 1,458 without).
+- **Declared idle stays on through his messages; silent idle ends at his next one.** Remote
+  control does not mean away, so only his words declare it.
+- **The first study undercounted.** It found 375 agent events by `origin.kind`; a named
+  teammate's messages carry no origin, and there were 2,630. Idle notices were 1,163 of them.
+- **Idle notices are not counted towards the 7.** They are not reports: with the report-once
+  rule they say "Sent.".
+- **Not designed with Doruk, added in the build:** no return report after a silent idle in
+  which nothing for him arrived, and one line after a declared one.
+
+### Report once ("Sent.")
+
+A named agent's final message reaches the main session in its idle notice, so a report sent
+with SendMessage arrived twice (1,149 idle notices in two weeks carried a result text).
+Tested on 2.1.356: the SendMessage report arrives as a teammate message, and the idle notice
+then carries only "Sent". The rule keeps the final message as the report whenever
+SendMessage was not used or failed. A foreman's helpers do not get the rule: their final
+message is the tool result, and a SendMessage from a helper goes to the main session, not to
+the foreman.
+
+### The lead clock: what was measured (Claude Code 2.1.354–2.1.356)
+
+- `UserPromptSubmit` fires for a typed message, a task notification (finished background agent
+  or command) and a cross-session message. Its stdin has `prompt` and `prompt_id`, no origin.
+- It does **not** fire for a named teammate's SendMessage or idle notice (interactive test
+  with a logging hook; and 0 of 1,467 such turns in one real session carry a depth-gauge
+  line, against 90 of about 950 other prompts). Those were 2,103 of 2,630 agent events.
+- No other hook can add context on those turns. `Stop` with `additionalContext` makes the
+  turn continue, again and again (8 extra turns in the test). `SubagentStop` with it made the
+  teammate loop. `TeammateIdle` fires in the main session with the teammate's `agent_id`,
+  before the idle notice is delivered, and its context never shows up.
+- So the line carries clock times, and the main session counts on from the last line on
+  teammate turns, with the timestamp inside idle notices as "now".
+- The row of the prompt that fired the hook is written to the transcript after the hook
+  returns, so the transcript is the state before this message. Typed while a turn runs, a
+  message becomes an `attachment` row of type `queued_command` and fires no hook; the next
+  line counts from it.
+- Replay over real transcripts (`lead-clock-replay.py`, 23 Dec): 996 prompts in six sessions
+  up to 126 MB, 0 mismatches against a full read, slowest run 0.08 s warm. With the human
+  origin removed from a 99 MB transcript the hook prints nothing after 0.55 s.
+- One format for both cases ("the user's last message before this one") so the hook never
+  has to decide whether the prompt in front of it was typed.
+
+### Checking it works
+
+`lead-modes-report.py --split <time the rules went live>` prints before | after: the share of
+"Noted." replies, reply length present against idle, the repeated-line share, decision
+re-asks per 100 replies to agent messages, idle episodes and the length of the reply that
+ends them, and the number of lead-clock lines per typed message.
