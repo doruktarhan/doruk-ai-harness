@@ -380,10 +380,12 @@ if [ "$DO_HOOKS" -eq 1 ]; then
 fi
 
 if [ -n "$PROJECT_ADD" ]; then
-  if [ "$DRY_RUN" -eq 0 ] && [ ! -f "$DEST_DIR/orchestrate/main-hook.sh" ]; then
-    echo "error: $DEST_DIR/orchestrate/main-hook.sh is missing. Run ./install.sh --hooks first." >&2
-    exit 1
-  fi
+  for script in main-hook.sh lead-clock.sh lead-clock.py; do
+    if [ "$DRY_RUN" -eq 0 ] && [ ! -f "$DEST_DIR/orchestrate/$script" ]; then
+      echo "error: $DEST_DIR/orchestrate/$script is missing. Run ./install.sh --hooks first." >&2
+      exit 1
+    fi
+  done
   echo "Main-session hooks for $PROJECT_ADD"
   edit_settings "$PROJECT_ADD/.claude/settings.json" add-project
   echo

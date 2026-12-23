@@ -168,6 +168,8 @@ def analyse(events, since, split, stats, counted):
                 s["leaving"] += bool(LEAVING.search(text))
                 s["back"] += bool(BACK.search(text))
         else:
+            # Declared idle ("going to sleep") is not used here: the phrases are too rough, and
+            # one missed "I'm back" would mark the rest of the session idle.
             idle = typed is not None and (arrived >= IDLE_MESSAGES or ev["time"] - typed["time"] >= IDLE_SECONDS)
             mode = "idle_mode" if idle else "present"
             arrived += kind != "idle"
@@ -225,7 +227,7 @@ def report(stats, since, split):
     print("Events since %s; before | after %s" % (when(since), when(split)))
     print("  %-46s %10s | %10s" % ("", "before", "after"))
     head("1. VOLUME", "Gap: two consecutive typed messages with an agent message between; "
-         "idle episode: a gap with 7+ earlier task/teammate messages or 15+ min.")
+         "idle episode: a gap with 7+ earlier task/teammate messages or 15+ min (what he says is not used).")
     line("typed messages", lambda s: s["human"])
     for k in ("task", "teammate", "idle"):
         line("agent messages: " + k, lambda s: s[k])
@@ -243,7 +245,7 @@ def report(stats, since, split):
         line(mode + ": walls, share of not Noted", lambda s: pct(sum(n > 1200 for n in other(s)), len(other(s))))
 
     head("3. REPETITION", "Repeated line: 50+ chars, word overlap (Jaccard) >= 0.6 with a line of the "
-         "previous 30 replies; re-ask: asks again since the last typed message.")
+         "previous 30 replies; ask again: a reply with ask wording after an earlier one since his last message (same decision or not).")
     line("lines, all replies", lambda s: s["lines"])
     line("repeated lines", lambda s: s["repeated"])
     line("repeated share", lambda s: pct(s["repeated"], s["lines"]))
@@ -251,12 +253,12 @@ def report(stats, since, split):
     line("repeated lines, replies to agents", lambda s: s["agent_repeated"])
     line("repeated share, replies to agents", lambda s: pct(s["agent_repeated"], s["agent_lines"]))
     line("agent replies that ask", lambda s: s["asks"])
-    line("of those, re-asks", lambda s: s["reasks"])
-    line("re-asks per 100 agent replies",
+    line("of those, ask again", lambda s: s["reasks"])
+    line("ask-again per 100 agent replies",
          lambda s: "%.1f" % (100.0 * s["reasks"] / s["agent_replies"]) if s["agent_replies"] else "-")
 
     head("4. MODE SWITCHES AND CLOCK", "Return report: reply to the typed message ending an idle episode "
-         "that had a non-Noted idle reply; declared idle is matched by phrase.")
+         "that had a non-Noted idle reply; the two "says" lines are phrase counts only.")
     line("idle episodes", lambda s: s["episodes"])
     line("idle agent replies inside them", lambda s: s["idle_replies_in_gaps"])
     line("episodes due a return report", lambda s: len(s["returns"]))

@@ -69,6 +69,18 @@ def read(path):
     return out
 
 
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def utc(t, now):
+    """A time as the hook should print it: HH:MM UTC, with day and month when not today."""
+    a, b = time.gmtime(t), time.gmtime(now)
+    clock = "%02d:%02d UTC" % (a.tm_hour, a.tm_min)
+    if (a.tm_year, a.tm_yday) == (b.tm_year, b.tm_yday):
+        return clock
+    return "%d %s %s" % (a.tm_mday, MONTHS[a.tm_mon - 1], clock)
+
+
 def run_hook(path, offset, now, prompt_id):
     env = dict(os.environ, LEAD_CLOCK_NOW=repr(now), LEAD_CLOCK_BYTES=str(offset))
     stdin = json.dumps({"hook_event_name": "UserPromptSubmit", "transcript_path": path,
@@ -112,14 +124,16 @@ def main(argv):
                 continue
             m = LINE.match(got or "")
             want_min = int(max(0, now - last) // 60)
+            want_now, want_last = utc(now, now), utc(last, now)
             if m:
                 span = m.group(3)
                 h = re.match(r"(?:(\d+) h )?(\d+) min", span)
                 got_min = int(h.group(1) or 0) * 60 + int(h.group(2))
-            if not m or int(m.group(4)) != agents or got_min != want_min:
+            if (not m or int(m.group(4)) != agents or got_min != want_min
+                    or m.group(1) != want_now or m.group(2) != want_last):
                 wrong += 1
-                print("  MISMATCH at byte %d (%s): expected %d min, %d agent messages; got %r"
-                      % (offset, kind, want_min, agents, got))
+                print("  MISMATCH at byte %d (%s): expected now %s, last %s, %d min, %d agent "
+                      "messages; got %r" % (offset, kind, want_now, want_last, want_min, agents, got))
             else:
                 lines += 1
         bad += wrong
