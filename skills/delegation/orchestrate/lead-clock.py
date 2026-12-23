@@ -32,12 +32,13 @@
 #
 # Test knobs: LEAD_CLOCK_NOW (epoch seconds) and LEAD_CLOCK_BYTES (read only the first N
 # bytes of the transcript). Used by lead-clock-replay.py.
-import json, os, re, sys, time
+import json, os, re, signal, sys, time
 from datetime import datetime, timezone
 
 FIRST_WINDOW = 4 << 20      # bytes read from the end of the transcript, grown 4x per pass
 MAX_WINDOW = 256 << 20      # never read more than this in one pass
 BUDGET_S = 3.0              # give up (silently) after this long; the hook timeout is 10 s
+KILL_S = 5                  # the process is ended here whatever it is doing (one huge row)
 MARKERS = (b'"origin"', b"<teammate-message", b"<task-notification", b"<agent-message")
 AGENT_STARTS = ("<task-notification", "<agent-message", "Another Claude session sent a message")
 
@@ -110,11 +111,11 @@ def scan(path, limit, prompt_id, deadline):
             if time.monotonic() > deadline:
                 return None
             start = max(0, size - window)
-            fh.seek(start)
-            data = fh.read(size - start)
+            fh.seek(max(0, start - 1))
+            data = fh.read(size - max(0, start - 1))
             lines = data.split(b"\n")
             if start > 0:
-                lines = lines[1:]           # first line of the window is cut
+                lines = lines[1:]           # the byte before the window, and the line it cuts
             last, agents, seen = None, 0, set()
             for n, line in enumerate(lines):
                 if n % 2000 == 0 and time.monotonic() > deadline:
@@ -187,6 +188,7 @@ def main():
 
 
 try:
+    signal.alarm(KILL_S)                    # default action: the process ends, no output
     main()
 except Exception:
     pass
