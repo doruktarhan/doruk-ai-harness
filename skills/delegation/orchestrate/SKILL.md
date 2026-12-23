@@ -14,7 +14,7 @@ The rules live in two role files, and hooks load them, so most sessions never ne
 
 | You are | Your rules | Loaded by |
 |---------|-----------|-----------|
-| The main session (talks to Doruk) | `roles/main.md` | `main-hook.sh` at session start, resume and after compaction, in projects that register it |
+| The main session (talks to Doruk) | `roles/main.md` | `main-hook.sh` at session start, resume and after compaction, in projects that register it. `lead-clock.sh` adds the clock line those rules use |
 | A foreman (an Opus or Fable agent the main session spawned) | `roles/foreman.md` | `foreman-hook.sh`, prepended to the spawn prompt |
 | A helper (spawned by a foreman, or a Sonnet agent) | The brief you were given | nothing |
 
@@ -36,12 +36,15 @@ If your role's text is not in your context, read its file now and follow it.
 - `references/splitting.md`: when to split a big order into pieces.
 - `references/watchdog.md`: `agent-watch.py` for unattended nights.
 - `references/rationale.md`: why each rule exists, incidents, Codex command lines.
-- `HOOK-INSTALL.md`: the three hooks and how to check they fire.
+- `HOOK-INSTALL.md`: the four hooks and how to check they fire.
+- `lead-clock-replay.py`: replays the lead clock over a real transcript; run after a Claude Code update.
+- `lead-modes-report.py`: measures from transcripts whether the main session follows its writing rules.
 - `depth-gauge.sh`: context size of each live agent, measured from its transcript.
 
 ## Changing the rules
 
 Edit the role file; the hooks read it on every run, so there is nothing to reinstall. Keep
-each role file under about 500 words; they load on every session start and every foreman spawn.
+`foreman.md` under about 550 words and `main.md` under about 1,000; they load on every foreman
+spawn and every session start.
 
 Done when the role text is in your context and you are following it.

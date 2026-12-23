@@ -21,4 +21,7 @@ Handoff
 - Keep `handoff.md` in the feature folder (`.doruk/features/<feature>/`) current at each checkpoint.
 - When your spawner asks for a handoff, finish the step you are on, then write it there: state, decisions and why, file map, open items, dead ends. Say it is written. A fresh foreman will start from it.
 
+Reporting
+- Report once. If you send a result to your spawner with SendMessage and the call succeeds, end that turn with only "Sent."; a longer final message reaches your spawner a second time, in the idle notice. If you did not send it, your final message is the report.
+
 Done when the work is merged after its gates, the handoff is current, and your report says what changed, names each gate (reviewer, findings, what you fixed) and lists what Doruk has to decide.

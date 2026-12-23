@@ -77,6 +77,11 @@ keeps the expensive model out of chat.
   after a context wipe. It stays silent for subagents.
 - **Opt-in per project.** This hook is registered in a project's own `.claude/settings.json`, so
   only the projects where you orchestrate carry the text.
+- **Hook: `lead-clock.sh` on `UserPromptSubmit`, same opt-in.** The rules tell the main session to
+  say each thing once, to answer agent events that hold nothing new with "Noted.", to write short
+  blocks once you have been silent for 7 agent messages or 15 minutes, and to give one return
+  report when you write again. The hook adds the line those rules need: the time now, the time of
+  your last message and the agent messages since.
 
 ### Block 2 · Routing by size
 
@@ -173,6 +178,7 @@ flowchart LR
 | Hook | Registered in | Fires on | What it does |
 |---|---|---|---|
 | [`main-hook.sh`](skills/delegation/orchestrate/main-hook.sh) | The project's `.claude/settings.json` (opt-in) | `SessionStart` | Loads the main-session rules |
+| [`lead-clock.sh`](skills/delegation/orchestrate/lead-clock.sh) | The project's `.claude/settings.json` (opt-in) | `UserPromptSubmit` | Adds the time now, the time of your last message and the agent messages since |
 | [`foreman-hook.sh`](skills/delegation/orchestrate/foreman-hook.sh) | `~/.claude/settings.json` | `PreToolUse`, matcher `Agent\|Task` | Prepends the foreman rules to Opus and Fable spawns; caps Fable effort |
 | [`depth-gauge.sh --hook`](skills/delegation/orchestrate/depth-gauge.sh) | `~/.claude/settings.json` | `UserPromptSubmit` | Warns once per agent at 250k and at 350k |
 | `depth-gauge.sh --hook` | `~/.claude/settings.json` | `PreToolUse`, matcher `SendMessage` | Reminds on every message to an agent at 350k or more |
@@ -505,7 +511,7 @@ doruk-ai-harness/
 │   ├── workflow/                 # discuss · align · prove-it
 │   ├── state-memory/             # handoff · feature-roadmap · feature-organize · wrap
 │   ├── delegation/               # orchestrate · codex · gemini-delegate · worktree-init · worktree-lifecycle
-│   │   └── orchestrate/          # roles/main.md · roles/foreman.md · main-hook.sh · foreman-hook.sh · depth-gauge.sh
+│   │   └── orchestrate/          # roles/main.md · roles/foreman.md · main-hook.sh · lead-clock.sh · foreman-hook.sh · depth-gauge.sh
 │   ├── understanding/            # explain-diff-html (third-party, imported verbatim — see PROVENANCE.md)
 │   ├── meta/                     # lean-instructions
 │   └── legacy/                   # ship · codex-feedback-planning · codex-task-delegator — reference only, not installed
