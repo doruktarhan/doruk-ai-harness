@@ -97,7 +97,7 @@ spawns.
 - **Hook: `foreman-hook.sh` on `PreToolUse` for agent spawns.** When the main session spawns an Opus
   or Fable agent, the hook prepends [`roles/foreman.md`](skills/delegation/orchestrate/roles/foreman.md)
   to the brief, so every foreman starts with the same rules. A brief that opens with
-  `Role: executor.` is left alone, for an agent that should work alone.
+  `Role: executor.` gets only the worktree-removal rule, for an agent that should work alone.
 - **The same hook caps Fable effort.** A Fable spawn with no effort set gets `medium`, and `xhigh`
   or `max` is lowered to `high`. Sonnet spawns pass through untouched.
 

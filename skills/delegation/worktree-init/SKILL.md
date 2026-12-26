@@ -81,9 +81,10 @@ If a branch name is provided as an argument, skip the branch prompt and use it d
 
 ## Cleanup
 
-When the work is done and merged, remove the worktree so it doesn't linger:
+When the work is merged, whoever created the worktree removes it. First move out any ignored
+or untracked file worth keeping: git deletes ignored files without a warning.
 
 ```bash
-git worktree remove <path>      # or: git worktree remove --force <path> if it has changes
+git worktree remove <path>      # no --force: if git refuses, leave it and report why
 git worktree prune              # tidy up stale administrative entries
 ```

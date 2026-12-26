@@ -97,12 +97,11 @@ it over starting things by hand.
 # 1. Stop anything THIS worktree started (servers, watchers, container stacks).
 #    e.g. docker compose -p <branch-slug> down   ·   kill the dev-server PID
 
-# 2. Make sure work is committed/pushed if it should be (see Rules), THEN remove the
-#    worktree. Run from the main checkout or anywhere outside the worktree dir.
+# 2. Once the work is merged, move out any ignored or untracked file worth keeping (git
+#    deletes ignored files without a warning), THEN remove the worktree. Run from the main
+#    checkout or anywhere outside the worktree dir. No --force: if git refuses, or the work
+#    is unmerged, leave the worktree and name it in your report.
 git worktree remove <this-worktree-path>
-
-# If the worktree has changes you intend to discard:
-git worktree remove --force <this-worktree-path>
 
 # Tidy stale administrative entries afterwards.
 git worktree prune
