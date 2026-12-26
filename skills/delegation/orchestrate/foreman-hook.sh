@@ -8,6 +8,7 @@
 #     - an Opus or Fable agent gets roles/foreman.md prepended to its prompt, unless the
 #       prompt's own role line says executor or leaf ("Role: executor."). Any other role
 #       line ("Role: foreman, small scope", "Role: designer") still gets the rules.
+#       An executor or leaf gets only the "Worktrees" block of that file, appended.
 #   A subagent spawns (stdin has agent_id): the new agent is a helper and gets no foreman
 #     text. Its `name` is left as the foreman wrote it.
 #   Either caller, Fable spawn:
@@ -67,11 +68,15 @@ def main():
             new["effort"] = "high"
             notes.append("effort %s was lowered to high (the ceiling for Fable agents)" % effort)
 
-    if not from_subagent and ("fable" in model or "opus" in model) and not re.search(
-            r"^\s*role:\s*(executor|leaf)\b", prompt[:300], re.I | re.M):
+    if not from_subagent and ("fable" in model or "opus" in model):
         with open(os.path.join(os.environ["ORCH_DIR"], "roles", "foreman.md")) as fh:
             rules = fh.read().strip()
-        new["prompt"] = rules + "\n\n---\n\nYour brief:\n\n" + prompt
+        if not re.search(r"^\s*role:\s*(executor|leaf)\b", prompt[:300], re.I | re.M):
+            new["prompt"] = rules + "\n\n---\n\nYour brief:\n\n" + prompt
+        else:
+            block = re.search(r"^Worktrees\n(?:-.*\n?)+", rules, re.M)
+            if block:
+                new["prompt"] = prompt + "\n\n---\n\n" + block.group(0).strip()
 
     if new == ti:
         return
